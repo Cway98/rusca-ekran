@@ -2,6 +2,14 @@
 // Yeni sürüm çıkınca en üste bir kayıt ekle; duyuru o tarihten itibaren 3 gün gösterilir.
 window.RE_RELEASES = [
   {
+    v: "2.5", date: "2026-11-29", title: "Açılmayan videolar artık takılmıyor",
+    items: [
+      ["⏭", "Otomatik atlama", "Bir video silinmiş, gizlenmiş ya da bulunduğun yerde engelliyse oyun takılmadan sonraki sahneye geçer; o video bu cihazda bir daha gelmez. 15 saniyede yüklenemeyen sahne de atlanır."],
+      ["🔧", "Video kontrolü", "Video modunda “🔧 Video kontrolü” ile bütün videoları cihazında tek seferde test edebilirsin. Sorunlu olanlar hemen devre dışı kalır, “Sonucu gönder” ile bize iletilir."],
+      ["🎬", "Yeni diziler", "Интерны, Жуки, Полярный ve Отель Элеон eklendi: B1 213, B2 242, C1 197 sahne."],
+    ],
+  },
+  {
     v: "2.4", date: "2026-11-27", title: "B2'de 150+, C1'de 100+ sahne",
     items: [
       ["🎬", "45 yeni Кухня sahnesi", "B2 seviyesi 152 sahneye çıktı. Yeni sahneler kısa: sadece cümlenin geçtiği bölüm, en fazla 11 saniye."],

@@ -165,7 +165,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
     <div style="flex:1"></div>
     <button class="cta" id="start" style="margin-top:0;margin-bottom:12px">▶ Başla</button>
     <a href="durum.html" id="leagueCard" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px"><span><b style="font-size:15px">📊 Durumum & 🏆 Lig</b><br><small style="color:var(--mut)" id="leagueTxt">Haftalık hedefler, rozetler, sıralama</small></span><span style="color:var(--mut)">›</span></a>
-    <div class="sub-links"><a href="add.html">➕ Kendi sahneni ekle</a><a href="#" data-feedback>💬 Görüş & öneri</a><a href="#" onclick="ReleaseNotes.open();return false">📝 Yenilikler</a><a href="./">Cümle oyunu ›</a></div>
+    <div class="sub-links"><a href="add.html">➕ Kendi sahneni ekle</a><a href="#" data-feedback>💬 Görüş & öneri</a><a href="kontrol.html">🔧 Video kontrolü</a><a href="#" onclick="ReleaseNotes.open();return false">📝 Yenilikler</a><a href="./">Cümle oyunu ›</a></div>
   </section>
 
   <!-- ===== OYUN ===== -->
@@ -217,8 +217,9 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 
 <script src="config.js?v=9"></script>
 <script src="auth.js?v=10"></script>
+<script src="badvideos.js?v=1"></script>
 <script src="clips.js?v=19"></script>
-<script src="notes.js?v=12"></script>
+<script src="notes.js?v=13"></script>
 <script src="levelcoach.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -240,7 +241,11 @@ const KEY="ruscaEkranYT_v1";
 let U={mine:[],weak:[],score:0,right:0,total:0,best:0,streak:0,seen:{},level:""};
 try{Object.assign(U,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(U))}catch(e){}};
-const ALL=()=>[...(window.CLIPS||[]),...(U.mine||[])].map((c,i)=>Object.assign({id:c.v+"@"+c.s},c));
+// açılmayan videolar: listeden kaldırılanlar (RE_BAD_VIDEOS) + bu cihazda hata verenler
+const BADK="ruscaEkranBadVid_v1";
+let BAD=new Set((window.RE_BAD_VIDEOS||[]));try{JSON.parse(localStorage.getItem(BADK)||"[]").forEach(v=>BAD.add(v))}catch(e){}
+function markBad(v){BAD.add(v);try{const a=JSON.parse(localStorage.getItem(BADK)||"[]");if(!a.includes(v)){a.push(v);localStorage.setItem(BADK,JSON.stringify(a))}}catch(e){}}
+const ALL=()=>[...(window.CLIPS||[]),...(U.mine||[])].filter(c=>!BAD.has(c.v)).map((c,i)=>Object.assign({id:c.v+"@"+c.s},c));
 const cid=c=>c.v+"@"+c.s;
 
 /* ---------- başlangıç ekranı ---------- */
@@ -261,16 +266,34 @@ renderHome();
 function show(id){["home","game","result"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
 
 /* ---------- YouTube ---------- */
-let P=null,ready=false,apiReady=false,loadedV=null,poll=null,unlocked=false;
+let P=null,ready=false,apiReady=false,loadedV=null,poll=null,unlocked=false,loadWatch=0;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true};
 (()=>{const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)})();
 function makePlayer(v,s){
   return new Promise(res=>{
     P=new YT.Player("yt",{videoId:v,playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,iv_load_policy:3,cc_load_policy:0,start:Math.floor(s)},
-      events:{onReady:()=>{ready=true;loadedV=v;res()},onStateChange:onState}});
+      events:{onReady:()=>{ready=true;loadedV=v;res()},onStateChange:onState,onError:onPlayerError}});
   });
 }
 function onState(e){if(e.data===YT.PlayerState.PLAYING){$("loader").classList.add("hide");unlocked=true;$("tapstart").classList.add("hide")}}
+// video açılmıyorsa (silinmiş, gizli, gömülmeye kapalı ya da bölgede engelli) sahneyi atla
+let skipping=false;
+function onPlayerError(e){
+  const c=Q[qi];if(!c||skipping)return;
+  if([2,5,100,101,150,153].includes(e.data)){markBad(c.v)}
+  if(phase!=="loading"&&phase!=="playing")return; // oyun başlamadan gelen hata: load() zaten tekrar deneyip atlayacak
+  skipVideo(c,"Bu video açılmıyor, başka sahneye geçiliyor");
+}
+function skipVideo(c,msg){
+  skipping=true;clearInterval(poll);clearTimeout(loadWatch);
+  // aynı videodan kalan sahneleri de çıkar, yerine yenilerini koy
+  const used=new Set(Q.map(cid)),need=Q.slice(qi).filter(x=>x.v===c.v).length;
+  Q=Q.slice(0,qi).concat(Q.slice(qi).filter(x=>x.v!==c.v));
+  if(!testMode){const extra=pickRound().filter(x=>!used.has(cid(x))&&x.v!==c.v).slice(0,need);Q=Q.slice(0,qi).concat(extra,Q.slice(qi))}
+  else{const t=testPick();if(t)Q.splice(qi,0,t)}
+  loadedV=null;toastFloat(msg,"var(--mut)");
+  setTimeout(()=>{skipping=false;if(qi<Q.length)load();else testMode?finishTest():finish()},900);
+}
 
 /* ---------- oyun durumu ---------- */
 let Q=[],qi=0,pts=0,streak=0,roundBest=0,log=[],phase="idle",tStart=0,tLimit=0,tRAF=0,autoT=0,holding=false;
@@ -317,6 +340,7 @@ async function start(){
 function load(){
   const c=Q[qi];phase="loading";holding=false;clearTimeout(autoT);
   $("gNum").textContent=qi+1;$("gPts").textContent=pts;$("gStreak").textContent=streak;
+  if(!testMode&&$("dots").children.length!==Q.length){$("gTot").textContent=Q.length;$("dots").innerHTML=Q.map(()=>"<span></span>").join("")}
   [...$("dots").children].forEach((d,i)=>{d.className=i<log.length?(log[i].ok?"ok":"bad"):(i===qi?"cur":"")});
   $("badge").textContent=(c.title||"")+(testMode?"":" · "+clvl(c));$("mask").classList.toggle("hide",!vmeta(c).burned);$("rep").classList.add("hide");$("after").classList.add("hide");
   $("prompt").textContent="Dinle…";$("q").classList.add("wait");
@@ -337,10 +361,12 @@ function play(c,rate){
   if(loadedV!==c.v){P.loadVideoById({videoId:c.v,startSeconds:c.s});loadedV=c.v;try{P.setPlaybackRate(rate)}catch(e){}}else go();
   // iOS ilk oynatma için dokunma ister
   setTimeout(()=>{if(!unlocked&&P.getPlayerState&&P.getPlayerState()!==1){$("loader").classList.add("hide");$("tapstart").classList.remove("hide")}},1800);
+  clearTimeout(loadWatch);
+  loadWatch=setTimeout(()=>{if(phase==="loading"&&unlocked&&Q[qi]===c)skipVideo(c,"Video yüklenemedi, sonraki sahneye geçiliyor")},15000);
   const end=c.e+0.35;
   poll=setInterval(()=>{let t=0;try{t=P.getCurrentTime()}catch(e){}
     if(t>=end){clearInterval(poll);try{P.pauseVideo()}catch(e){}if(phase==="loading"||phase==="playing")askNow()}
-    else if(phase==="loading"&&t>=c.s-0.2&&P.getPlayerState()===1){phase="playing";enableOpts()}
+    else if(phase==="loading"&&t>=c.s-0.2&&P.getPlayerState()===1){phase="playing";clearTimeout(loadWatch);enableOpts()}
   },60);
 }
 $("tapstart").onclick=()=>{$("tapstart").classList.add("hide");$("loader").classList.remove("hide");try{P.playVideo()}catch(e){}};
@@ -388,7 +414,7 @@ function startAuto(ms){
   requestAnimationFrame(()=>{bar.style.transition=`width ${ms}ms linear`;bar.style.width="100%"});
   clearTimeout(autoT);autoT=setTimeout(next,ms);
 }
-function next(){clearTimeout(autoT);qi++;if(qi<Q.length)load();else testMode?finishTest():finish()}
+function next(){clearTimeout(autoT);clearTimeout(loadWatch);qi++;if(qi<Q.length)load();else testMode?finishTest():finish()}
 $("next").onclick=next;
 $("hold").onclick=()=>{if(!holding){holding=true;clearTimeout(autoT);const b=$("autoBar");b.style.transition="none";b.style.width="0";$("hold").textContent="▶ Devam"}else{next()}};
 const stopAuto=()=>{holding=true;clearTimeout(autoT);$("autoBar").style.transition="none";$("autoBar").style.width="0";$("hold").textContent="▶ Devam"};
