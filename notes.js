@@ -6,7 +6,7 @@ window.RE_RELEASES = [
     items: [
       ["⏭", "Otomatik atlama", "Bir video silinmiş, gizlenmiş ya da bulunduğun yerde engelliyse oyun takılmadan sonraki sahneye geçer; o video bu cihazda bir daha gelmez. 15 saniyede yüklenemeyen sahne de atlanır."],
       ["🔧", "Video kontrolü", "Video modunda “🔧 Video kontrolü” ile bütün videoları cihazında tek seferde test edebilirsin. Sorunlu olanlar hemen devre dışı kalır, “Sonucu gönder” ile bize iletilir."],
-      ["🎬", "Yeni diziler", "Интерны, Жуки, Полярный ve Отель Элеон eklendi: B1 213, B2 242, C1 197 sahne."],
+      ["🧹", "Açılmayan videolar çıkarıldı", "Video kontrolünde gömülmeye kapalı çıkan Интерны, Полярный ve Жуки sahneleri listeden kaldırıldı. Отель Элеон kaldı."],
     ],
   },
   {

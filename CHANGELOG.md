@@ -4,7 +4,7 @@
 - ⏭ Oynatıcı hatasında (silinmiş, gizli, gömülmeye kapalı, bölgede engelli) sahne otomatik atlanır, video cihazda kara listeye alınır; 15 sn yüklenmeyen sahne atlanır (kara listeye alınmaz)
 - 🔧 kontrol.html: bütün videoları cihazda test eder, sorunluları devre dışı bırakır, sonucu Görüşler sayfasına gönderir
 - badvideos.js: kalıcı olarak çıkarılan videolar listesi
-- 🎬 Интерны, Жуки, Полярный, Отель Элеон: B1 213, B2 242, C1 197
+- 🧹 Video kontrolü sonucu Интерны, Полярный, Жуки (ТНТ, gömülmeye kapalı) çıkarıldı: 219 sahne. Kalan: B1 116, B2 174, C1 143
 
 ## 2.4 · B2'de 150+, C1'de 100+ sahne (27 Kasım 2026)
 - 🎓 Кухня'dan 37 yeni C1 sahnesi (en fazla 13 sn); C1 toplam 101; B1 tekrar 100
