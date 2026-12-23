@@ -2,7 +2,7 @@
 """Sahne ekleme yardımcısı.
 stdin: {"v","lvl","cat","burned","name","title","rows":[[s,e,ru,tr,wr,note?,lvl?],...], "gloss":{word:tr,...}?}
 - VIDEOS'a video yoksa ekler, CLIPS'in sonuna satırları ekler.
-- Aynı v+s varsa atlar. 15 sn'den uzun sahneleri reddeder.
+- Aynı v+s varsa atlar. 20 sn'den uzun sahneleri reddeder (kesintisiz konuşma).
 - gloss verilirse glossary.js'ye yeni kelimeleri ekler.
 """
 import json, re, sys, os
@@ -27,8 +27,7 @@ for r in d["rows"]:
     lvl = r[6] if len(r) > 6 else ""
     if (v, str(st)) in have:
         skip += 1; continue
-    if 15 < en - st <= 18: en = st + 15
-    if en - st > 15 or en <= st:
+    if en - st > 20 or en <= st:
         long_ += 1; continue
     o = {"v": v, "title": d.get("title", d["name"]), "s": st, "e": en, "ru": ru, "tr": tr, "wr": wr}
     lvl = lvl or d["lvl"]
