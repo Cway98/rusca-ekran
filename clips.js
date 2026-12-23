@@ -144,7 +144,7 @@ window.VIDEOS = {
   "lDq6mJzTzvw": {lvl:"A2", cat:"series", burned:false, name:"Папины дочки. Новые"},
   "8Npo8fdKeQQ": {lvl:"A2", cat:"series", burned:false, name:"Папины дочки. Новые (11–20)"},
   "Sl0sGjYzUis": {lvl:"A2", cat:"series", burned:false, name:"Папины дочки. Новые (сезон 2)"},
-  "n0G6-cBEpSQ": {lvl:"A1", cat:"cartoon", burned:false, name:"Три кота"},
+  "n0G6-cBEpSQ": {lvl:"A1", cat:"anim", burned:false, name:"Три кота"},
 };
 window.CLIPS = [
 // ---- Кухня · 3. sezon, 56–60. bölümler ----
