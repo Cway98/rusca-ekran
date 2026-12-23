@@ -19,6 +19,7 @@ if f'"{v}":' not in s.split("window.CLIPS")[0]:
 have = set(re.findall(r'"v": "([^"]+)", "title": [^\n]*?"s": ([\d.]+),', s))
 out, skip, long_ = [], 0, 0
 for r in d["rows"]:
+    if not str(r[4]).strip(): raise SystemExit("EMPTY wr at s=%s"%r[0])
     st, en, ru, tr, wr = r[:5]
     note = r[5] if len(r) > 5 else ""
     lvl = r[6] if len(r) > 6 else ""
