@@ -193,7 +193,9 @@ select{width:100%;background:var(--card);color:var(--txt);border:1px solid var(-
 </div>
 <script src="config.js?v=9"></script>
 <script src="auth.js?v=10"></script>
-<script src="notes.js?v=14"></script>
+<script src="glossary.js?v=1"></script>
+<script src="words.js?v=1"></script>
+<script src="notes.js?v=15"></script>
 <script src="levelcoach.js?v=1"></script>
 <script>
 const CATS={sohbet:"Sohbet & akıcılık",komedi:"Komedi",gunluk:"Günlük hayat",ulasim:"Metro & ulaşım",market:"Market & kafe",santiye:"Şantiye",evrak:"Evrak & ofis",toplanti:"Toplantı"};
@@ -596,6 +598,7 @@ function answer(ok,btn,timeout){
   else{if(!S.weak.includes(q.id))S.weak.push(q.id);$("fb").innerHTML='<span style="color:var(--bad)">'+(timeout?"⏱ Süre doldu":"✗ Yanlış")+'</span>'}
   log.push({q,ok});save();
   $("pts").textContent=pts+" puan";$("after").classList.remove("hide");
+  if(window.Words)$("fb").insertAdjacentHTML("beforeend",Words.box(q.ru,""));
 }
 $("screen").onclick=()=>speak(Q[qi]);
 $("again").onclick=()=>speak(Q[qi]);

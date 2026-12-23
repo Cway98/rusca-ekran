@@ -2,6 +2,15 @@
 // Yeni sürüm çıkınca en üste bir kayıt ekle; duyuru o tarihten itibaren 3 gün gösterilir.
 window.RE_RELEASES = [
   {
+    v: "2.6", date: "2026-12-23", title: "Zor kelimeler, boşluk doldurma, kelime tekrarı",
+    items: [
+      ["📖", "Zor kelimeler kutusu", "Cevaptan sonra cümledeki zor kelimeler Türkçe anlamlarıyla küçük bir kutuda çıkar. ☆ ile kelimeyi kaydedebilirsin."],
+      ["🔁", "Kelime tekrarı", "📚 Kelimelerim'de kaydettiğin kelimeler aralıklı tekrar ile sorulur (1, 3, 7, 21 gün sonra); tekrar zamanı gelen sayısı bağlantının yanında görünür."],
+      ["✍️", "Boşluk doldur", "Video modunda yeni soru tipi: cümlenin bir kelimesi boş gösterilir, duyduğun kelimeyi 3 seçenekten seçersin. “🔀 Karışık” ile iki tip birlikte gelir."],
+      ["🔚", "Sonlar kesilmiyor", "Sahne artık cümle bittikten sonra 1 saniye daha oynuyor; son kelime kesilmez."],
+    ],
+  },
+  {
     v: "2.5", date: "2026-11-29", title: "Açılmayan videolar artık takılmıyor",
     items: [
       ["⏭", "Otomatik atlama", "Bir video silinmiş, gizlenmiş ya da bulunduğun yerde engelliyse oyun takılmadan sonraki sahneye geçer; o video bu cihazda bir daha gelmez. 15 saniyede yüklenemeyen sahne de atlanır."],

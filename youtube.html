@@ -75,6 +75,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 
 .q{padding:6px 16px 16px;display:flex;flex-direction:column;gap:10px}
 .prompt{font-size:13px;color:var(--mut);text-align:center;margin:2px 0 2px}
+.cloze{font-size:17px;line-height:1.45;text-align:center;margin:6px 4px 10px;color:var(--txt)}.cloze u{display:inline-block;min-width:70px;border-bottom:2px solid var(--acc);text-decoration:none}
 .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:16px;line-height:1.38;font-weight:500;transition:transform .08s,background .2s,border-color .2s,opacity .2s}
 .opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--mut)}
 .opt:active{transform:scale(.985)}
@@ -160,12 +161,14 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
     <div data-level-coach style="margin-top:10px"></div>
     <div class="sec">Kategori</div>
     <div class="chips" id="cats"></div>
+    <div class="sec">Soru tipi</div>
+    <div class="chips" id="qtypes"></div>
     <div class="sec">Tur uzunluğu</div>
     <div class="chips" id="lens"></div>
     <div style="flex:1"></div>
     <button class="cta" id="start" style="margin-top:0;margin-bottom:12px">▶ Başla</button>
     <a href="durum.html" id="leagueCard" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px"><span><b style="font-size:15px">📊 Durumum & 🏆 Lig</b><br><small style="color:var(--mut)" id="leagueTxt">Haftalık hedefler, rozetler, sıralama</small></span><span style="color:var(--mut)">›</span></a>
-    <div class="sub-links"><a href="add.html">➕ Kendi sahneni ekle</a><a href="#" data-feedback>💬 Görüş & öneri</a><a href="kontrol.html">🔧 Video kontrolü</a><a href="#" onclick="ReleaseNotes.open();return false">📝 Yenilikler</a><a href="./">Cümle oyunu ›</a></div>
+    <div class="sub-links"><a href="add.html">➕ Kendi sahneni ekle</a><a href="#" data-feedback>💬 Görüş & öneri</a><a href="#" onclick="Words.openList();return false">📚 Kelimelerim<span data-words-due></span></a><a href="kontrol.html">🔧 Video kontrolü</a><a href="#" onclick="ReleaseNotes.open();return false">📝 Yenilikler</a><a href="./">Cümle oyunu ›</a></div>
   </section>
 
   <!-- ===== OYUN ===== -->
@@ -184,6 +187,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
     <div class="dots" id="dots"></div>
     <div class="q" id="q">
       <div class="prompt" id="prompt">Dinle…</div>
+      <div class="cloze hide" id="cloze"></div>
       <div id="opts"></div>
       <div id="after" class="hide">
         <div class="reveal" id="reveal"></div>
@@ -217,9 +221,11 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 
 <script src="config.js?v=9"></script>
 <script src="auth.js?v=10"></script>
+<script src="glossary.js?v=1"></script>
+<script src="words.js?v=1"></script>
 <script src="badvideos.js?v=2"></script>
 <script src="clips.js?v=20"></script>
-<script src="notes.js?v=14"></script>
+<script src="notes.js?v=15"></script>
 <script src="levelcoach.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -251,9 +257,11 @@ const cid=c=>c.v+"@"+c.s;
 /* ---------- başlangıç ekranı ---------- */
 const CATS=[["all","Hepsi"],["series","🎬 Diziler"],["anim","🧸 Animasyon"],["film","🎞 Filmler"],["life","🗣 Günlük hayat"],["weak","↻ Hatalılarım"]];
 const LENS=[[5,"5"],[10,"10"],[20,"20"]];
+const QTYPES=[["tr","🇹🇷 Çeviri"],["cloze","✍️ Boşluk doldur"],["mix","🔀 Karışık"]];
+let qtype=(()=>{try{return localStorage.getItem("ruscaEkranQType")||"tr"}catch(e){return "tr"}})(),curCloze=null;
 let cat="all",len=10;
 function chips(el,list,cur,set){el.innerHTML="";list.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip"+(k===cur?" on":"");b.textContent=l;b.onclick=()=>{set(k);[...el.children].forEach(x=>x.classList.remove("on"));b.classList.add("on")};el.appendChild(b)})}
-chips($("cats"),CATS,cat,k=>cat=k);chips($("lens"),LENS,len,k=>len=k);
+chips($("cats"),CATS,cat,k=>cat=k);chips($("lens"),LENS,len,k=>len=k);chips($("qtypes"),QTYPES,qtype,k=>{qtype=k;try{localStorage.setItem("ruscaEkranQType",k)}catch(e){}});
 function renderHome(){
   $("sScore").textContent=U.score;$("sAcc").textContent=U.total?Math.round(U.right/U.total*100)+"%":"–";
   $("sBest").textContent=U.best;$("sCount").textContent=ALL().length;$("hStreak").textContent=U.streak;
@@ -266,6 +274,8 @@ renderHome();
 function show(id){["home","game","result"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
 
 /* ---------- YouTube ---------- */
+// sahne bitişine pay: altyazı zamanları kayabildiği için son kelime kesilmesin
+const TAIL=1.1;
 let P=null,ready=false,apiReady=false,loadedV=null,poll=null,unlocked=false,loadWatch=0;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true};
 (()=>{const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)})();
@@ -337,6 +347,22 @@ async function start(){
   if(!P)await makePlayer(Q[0].v,Q[0].s);
   load();
 }
+// Boşluk doldur: cümlenin en zor kelimesini gizle, 2 çeldirici kelime ekle
+const WORDRE=/[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?/g;
+function makeCloze(c){
+  const toks=(c.ru.match(WORDRE)||[]).filter(w=>w.length>=4);if(!toks.length)return null;
+  const G=window.RE_GLOSSARY||{},nk=w=>w.toLowerCase().replace(/ё/g,"е");
+  const gl=new Set(Object.keys(G).map(nk));
+  const word=toks.slice().sort((a,b)=>(gl.has(nk(b))-gl.has(nk(a)))||(b.length-a.length))[0];
+  const pool=[];ALL().forEach(x=>{if(x.v===c.v&&x.s===c.s)return;(x.ru.match(WORDRE)||[]).forEach(w=>{if(w.length>=4&&Math.abs(w.length-word.length)<=3&&nk(w)!==nk(word))pool.push(w)})});
+  // çeldiriciler: aynı harfle başlayan / aynı sonla biten kelimeler önce
+  const sc=w=>(nk(w)[0]===nk(word)[0]?2:0)+(nk(w).slice(-2)===nk(word).slice(-2)?1:0)+Math.random();
+  const uniq=[...new Map(pool.map(w=>[nk(w),w])).values()].sort((a,b)=>sc(b)-sc(a)).slice(0,6);
+  const wrong=shuffle(uniq).slice(0,2);if(wrong.length<2)return null;
+  const low=w=>w===word?w:w;const keep=t=>/^[А-ЯЁ]/.test(word)?t:t.toLowerCase();
+  let done=false;const html=esc(c.ru).replace(WORDRE,w=>{if(!done&&w===word){done=true;return "<u>&nbsp;</u>"}return w});
+  return {word:keep(word),wrong:wrong.map(w=>/^[А-ЯЁ]/.test(word)?w[0].toUpperCase()+w.slice(1):w.toLowerCase()),html};
+}
 function load(){
   const c=Q[qi];phase="loading";holding=false;clearTimeout(autoT);
   $("gNum").textContent=qi+1;$("gPts").textContent=pts;$("gStreak").textContent=streak;
@@ -346,8 +372,10 @@ function load(){
   $("prompt").textContent="Dinle…";$("q").classList.add("wait");
   setTimer(1);$("timer").classList.remove("low");
   // şıklar (sahne oynarken görünür ama kilitli)
-  const opts=shuffle([[c.tr,true],[c.wr||altWrong(c),false]]);
-  $("opts").innerHTML=opts.map(([t,ok],i)=>`<button class="opt" data-ok="${ok}" disabled style="margin-bottom:10px"><span class="k">${"AB"[i]}</span><span>${esc(t)}</span></button>`).join("");
+  curCloze=(!testMode&&(qtype==="cloze"||(qtype==="mix"&&Math.random()<.5)))?makeCloze(c):null;
+  const opts=curCloze?shuffle([[curCloze.word,true],...curCloze.wrong.map(w=>[w,false])]):shuffle([[c.tr,true],[c.wr||altWrong(c),false]]);
+  $("cloze").classList.toggle("hide",!curCloze);if(curCloze)$("cloze").innerHTML=curCloze.html;
+  $("opts").innerHTML=opts.map(([t,ok],i)=>`<button class="opt" data-ok="${ok}" disabled style="margin-bottom:10px"><span class="k">${"ABC"[i]}</span><span>${esc(t)}</span></button>`).join("");
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.ok==="true",b));
   // süre: sahne süresi + okuma süresi (uzun şık = daha çok süre)
   const longest=Math.max(...opts.map(o=>o[0].length));
@@ -363,7 +391,7 @@ function play(c,rate){
   setTimeout(()=>{if(!unlocked&&P.getPlayerState&&P.getPlayerState()!==1){$("loader").classList.add("hide");$("tapstart").classList.remove("hide")}},1800);
   clearTimeout(loadWatch);
   loadWatch=setTimeout(()=>{if(phase==="loading"&&unlocked&&Q[qi]===c)skipVideo(c,"Video yüklenemedi, sonraki sahneye geçiliyor")},15000);
-  const end=c.e+0.35;
+  const end=c.e+TAIL;
   poll=setInterval(()=>{let t=0;try{t=P.getCurrentTime()}catch(e){}
     if(t>=end){clearInterval(poll);try{P.pauseVideo()}catch(e){}if(phase==="loading"||phase==="playing")askNow()}
     else if(phase==="loading"&&t>=c.s-0.2&&P.getPlayerState()===1){phase="playing";clearTimeout(loadWatch);enableOpts()}
@@ -371,7 +399,7 @@ function play(c,rate){
 }
 $("tapstart").onclick=()=>{$("tapstart").classList.add("hide");$("loader").classList.remove("hide");try{P.playVideo()}catch(e){}};
 $("shield").onclick=()=>{if(!unlocked){try{P.playVideo()}catch(e){}}};
-function enableOpts(){document.querySelectorAll(".opt").forEach(b=>b.disabled=false);$("q").classList.remove("wait");$("prompt").textContent="Ne dedi?";tStart=performance.now();runTimer(true)}
+function enableOpts(){document.querySelectorAll(".opt").forEach(b=>b.disabled=false);$("q").classList.remove("wait");$("prompt").textContent=curCloze?"Boşluğa hangi kelime geliyor?":"Ne dedi?";tStart=performance.now();runTimer(true)}
 function askNow(){if(phase!=="playing"&&phase!=="loading")return;if(phase==="loading")enableOpts();phase="answer";$("prompt").textContent="Ne dedi?"}
 // zamanlayıcı: sahne süresi + tLimit kadar
 function runTimer(){
@@ -381,6 +409,7 @@ function runTimer(){
 }
 function setTimer(f){$("timeBar").style.transform=`scaleX(${f})`}
 function answer(ok,btn,timeout){
+  $("cloze").classList.add("hide");
   if(phase!=="playing"&&phase!=="answer")return;
   const c=Q[qi];const el=(performance.now()-tStart)/1000;const total=(c.e-c.s)+tLimit;phase="done";cancelAnimationFrame(tRAF);
   clearInterval(poll);try{P.pauseVideo()}catch(e){}
@@ -403,7 +432,7 @@ function answer(ok,btn,timeout){
   U.streak=streak;U.best=Math.max(U.best,streak);roundBest=Math.max(roundBest,streak);save();
   log.push({c,ok});
   $("gPts").textContent=pts;$("gStreak").textContent=streak;$("hStreak").textContent=streak;
-  $("reveal").innerHTML=`<div class="verdict"><span style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"✓ Doğru":timeout?"⏱ Süre doldu":"✗ Yanlış"}</span>${ok?`<span style="color:var(--mut)">+${gain}</span>`:""}</div><div class="ru">${esc(c.ru)}</div>${c.note?`<div class="note">💡 ${esc(c.note)}</div>`:""}<a href="#" class="flag" id="flag">⚑ Bu sahnede sorun var</a>`;
+  $("reveal").innerHTML=`<div class="verdict"><span style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"✓ Doğru":timeout?"⏱ Süre doldu":"✗ Yanlış"}</span>${ok?`<span style="color:var(--mut)">+${gain}</span>`:""}</div><div class="ru">${esc(c.ru)}</div>${c.note&&!/→/.test(c.note)?`<div class="note">💡 ${esc(c.note)}</div>`:""}${window.Words?Words.box(c.ru,c.note):""}<a href="#" class="flag" id="flag">⚑ Bu sahnede sorun var</a>`;
   $("flag").onclick=e=>{e.preventDefault();stopAuto();Auth.feedback({type:"sahne",ctx:`${cid(c)} · ${c.title||""} · ${c.ru}`})};
   $("mask").classList.add("hide");$("prompt").textContent="";$("after").classList.remove("hide");$("rep").classList.remove("hide");
   // otomatik devam (doğruysa kısa, yanlışsa uzun)
@@ -421,7 +450,7 @@ const stopAuto=()=>{holding=true;clearTimeout(autoT);$("autoBar").style.transiti
 $("rAgain").onclick=()=>{stopAuto();replay(1)};
 $("rSlow").onclick=()=>{stopAuto();replay(.75)};
 function replay(rate){const c=Q[qi];clearInterval(poll);try{P.setPlaybackRate(rate);P.seekTo(c.s,true);P.playVideo()}catch(e){}
-  poll=setInterval(()=>{let t=0;try{t=P.getCurrentTime()}catch(e){}if(t>=c.e+0.35){clearInterval(poll);P.pauseVideo();try{P.setPlaybackRate(1)}catch(e){}}},60)}
+  poll=setInterval(()=>{let t=0;try{t=P.getCurrentTime()}catch(e){}if(t>=c.e+TAIL){clearInterval(poll);P.pauseVideo();try{P.setPlaybackRate(1)}catch(e){}}},60)}
 $("quit").onclick=()=>{clearTimeout(autoT);clearInterval(poll);cancelAnimationFrame(tRAF);try{P.pauseVideo()}catch(e){}phase="idle";if(testMode){testMode=false;document.body.classList.remove("testmode");renderHome();show("home");return}log.length?finish():(renderHome(),show("home"))};
 function toastFloat(t,col){const f=$("float");f.textContent=t;f.style.color=col;f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}
 

@@ -1,5 +1,12 @@
 # Rusça Ekran – Güncelleme notları
 
+## 2.6 · Zor kelimeler, boşluk doldurma, kelime tekrarı (23 Aralık 2026)
+- 📖 Cevaptan sonra zor kelimeler kutusu (sahne notu + glossary.js, 454 kelime); ☆ ile kaydetme (words.js)
+- 🔁 Kelimelerim + Leitner aralıklı tekrar (0/1/3/7/21 gün)
+- ✍️ Video modunda "Boşluk doldur" ve "Karışık" soru tipi
+- 🔚 Sahne bitişine 1,1 sn pay (son kelime kesilmesin)
+- Araştırma: Lingopie/FluentU/Yabla/Language Reactor'daki tıklanır kelime, kelime kaydetme, aralıklı tekrar, dikte/boşluk doldurma özellikleri
+
 ## 2.5 · Açılmayan videolar artık takılmıyor (29 Kasım 2026)
 - ⏭ Oynatıcı hatasında (silinmiş, gizli, gömülmeye kapalı, bölgede engelli) sahne otomatik atlanır, video cihazda kara listeye alınır; 15 sn yüklenmeyen sahne atlanır (kara listeye alınmaz)
 - 🔧 kontrol.html: bütün videoları cihazda test eder, sorunluları devre dışı bırakır, sonucu Görüşler sayfasına gönderir
