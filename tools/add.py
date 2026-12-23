@@ -25,6 +25,7 @@ for r in d["rows"]:
     lvl = r[6] if len(r) > 6 else ""
     if (v, str(st)) in have:
         skip += 1; continue
+    if 15 < en - st <= 18: en = st + 15
     if en - st > 15 or en <= st:
         long_ += 1; continue
     o = {"v": v, "title": d.get("title", d["name"]), "s": st, "e": en, "ru": ru, "tr": tr, "wr": wr}
