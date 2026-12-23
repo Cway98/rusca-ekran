@@ -16,6 +16,8 @@ if f'"{v}":' not in s.split("window.CLIPS")[0]:
         v, d["lvl"], d["cat"], "true" if d.get("burned") else "false", json.dumps(d["name"], ensure_ascii=False))
     i = s.index("};\nwindow.CLIPS")
     s = s[:i] + line + s[i:]
+m_ = re.search(r'"%s": \{lvl:"(\w+)"' % re.escape(v), s)
+vlvl = m_.group(1) if m_ else d["lvl"]
 have = set(re.findall(r'"v": "([^"]+)", "title": [^\n]*?"s": ([\d.]+),', s))
 out, skip, long_ = [], 0, 0
 for r in d["rows"]:
@@ -29,7 +31,8 @@ for r in d["rows"]:
     if en - st > 15 or en <= st:
         long_ += 1; continue
     o = {"v": v, "title": d.get("title", d["name"]), "s": st, "e": en, "ru": ru, "tr": tr, "wr": wr}
-    if lvl and lvl != d["lvl"]: o["lvl"] = lvl
+    lvl = lvl or d["lvl"]
+    if lvl != vlvl: o["lvl"] = lvl
     if note: o["note"] = note
     out.append(json.dumps(o, ensure_ascii=False))
     have.add((v, str(st)))
