@@ -221,10 +221,10 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 
 <script src="config.js?v=9"></script>
 <script src="auth.js?v=10"></script>
-<script src="glossary.js?v=129"></script>
+<script src="glossary.js?v=130"></script>
 <script src="words.js?v=1"></script>
 <script src="badvideos.js?v=2"></script>
-<script src="clips.js?v=148"></script>
+<script src="clips.js?v=149"></script>
 <script src="notes.js?v=15"></script>
 <script src="levelcoach.js?v=1"></script>
 <script>
@@ -397,7 +397,9 @@ function play(c,rate){
     else if(phase==="loading"&&t>=c.s-0.2&&P.getPlayerState()===1){phase="playing";clearTimeout(loadWatch);enableOpts()}
   },60);
 }
-$("tapstart").onclick=()=>{$("tapstart").classList.add("hide");$("loader").classList.remove("hide");try{P.playVideo()}catch(e){}};
+$("tapstart").onclick=()=>{$("tapstart").classList.add("hide");$("loader").classList.remove("hide");try{P.playVideo()}catch(e){}
+  // dokunduktan sonra da başlamazsa (ör. gömülmeye kapalı video) takılı kalma: sonraki sahneye geç
+  const c=Q[qi];setTimeout(()=>{let st=-1;try{st=P.getPlayerState()}catch(e){}if(phase==="loading"&&Q[qi]===c&&st!==1&&!skipping)skipVideo(c,"Video açılmadı, sonraki sahneye geçiliyor")},9000)};
 $("shield").onclick=()=>{if(!unlocked){try{P.playVideo()}catch(e){}}};
 function enableOpts(){document.querySelectorAll(".opt").forEach(b=>b.disabled=false);$("q").classList.remove("wait");$("prompt").textContent=curCloze?"Boşluğa hangi kelime geliyor?":"Ne dedi?";tStart=performance.now();runTimer(true)}
 function askNow(){if(phase!=="playing"&&phase!=="loading")return;if(phase==="loading")enableOpts();phase="answer";$("prompt").textContent="Ne dedi?"}
